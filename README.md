@@ -1,83 +1,30 @@
-# 📚 Open-Software-Library Safety Checker
+# Open-Software-Library Safety Checker
 
-A lightweight **Flask-based web application** for analyzing and visualizing the safety of open-source libraries.  
-This project helps developers quickly identify risks, track vulnerabilities, and improve the security posture of their dependencies.
+A package security lookup for known open-source vulnerabilities.
 
-## 🚀 Features
-- **Minimal Flask backend** for serving results and handling requests.
-- **Responsive UI** with improved light mode theme (templates + static assets).
-- **Threat visualization** via dashboard cards and flowcharts.
-- **Dynamic checks** for common OSS risks.
-- **Deployment ready** with Procfile and Railway integration.
+## GitHub Pages
 
----
+The public site is deployed from the `site/` directory to
+[https://arv1121.github.io/Open-Software-Library-safety-checker/](https://arv1121.github.io/Open-Software-Library-safety-checker/)
+when changes are pushed to `main`. It queries the public OSV API directly from
+the browser and supports PyPI, npm, Maven, Go, crates.io, NuGet, RubyGems, and
+Packagist. Package names and optional versions are sent to OSV.dev.
 
-## 📂 Project Structure
+GitHub Pages is static hosting and cannot run the Flask application. The Pages
+edition therefore does not include server-backed dashboards, search history,
+license or maintenance checks, dependency metrics, or package comparisons.
 
-Open-Software-Library-safety-checker/
-│
-├── app.py                # Flask backend entry point
-├── requirements.txt      # Python dependencies
-├── Procfile              # Deployment config (Railway/Heroku)
-├── static/               # CSS, JS, images
-├── templates/            # HTML templates (Jinja2)
-├── googleef147e2249f09263.html  # Google site verification
-└── README.md             # Project documentation
-Code
+## Run the full Flask app locally
 
+```bash
+git clone https://github.com/Arv1121/Open-Software-Library-safety-checker.git
+cd Open-Software-Library-safety-checker
+pip install -r requirements.txt
+python app.py
+```
 
----
+Then open `http://127.0.0.1:5000`.
 
-## ⚙️ Installation & Setup
+## Contributing
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/Arv1121/Open-Software-Library-safety-checker.git
-   cd Open-Software-Library-safety-checker
-
-    Install dependencies
-    bash
-
-    pip install -r requirements.txt
-
-    Run locally
-    bash
-
-    python app.py
-
-    Visit http://127.0.0.1:5000 in your browser.
-
-🌐 Deployment
-
-This project is configured for Railway and Heroku style deployments.
-
-    Railway: Push to your Railway project and it will auto-detect Procfile.
-
-    GitHub Pages: For frontend-only builds, serve static files via gh-pages.
-
-🛡️ Security Checks
-
-The app currently supports:
-
-    Basic dependency risk assessment
-
-    Visualization of unsafe libraries
-
-    Theming for improved readability
-
-Future roadmap:
-
-    Integration with OSS Index / Snyk APIs
-
-    Exportable reports (PDF/CSV)
-
-    Dark mode UI
-
-🤝 Contributing
-
-Pull requests are welcome!
-Please open an issue first to discuss major changes.
-📜 License
-
-This project is licensed under the MIT License.
-Code
+Pull requests are welcome. Please open an issue first to discuss major changes.

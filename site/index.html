@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Check open-source packages for published security advisories using the OSV database.">
+  <meta name="theme-color" content="#101827">
+  <title>Open Software Library Safety Checker</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="intro">
+      <p class="eyebrow">OPEN-SOURCE PACKAGE CHECKER</p>
+      <h1>Check package security</h1>
+      <p class="lead">Look up known security advisories for a package with the OSV database.</p>
+    </header>
+
+    <section class="panel" aria-labelledby="search-title">
+      <h2 id="search-title">Scan a package</h2>
+      <form id="scan-form">
+        <label for="package">Package name</label>
+        <input id="package" name="package" type="text" required maxlength="200"
+               placeholder="For example, requests or express" autocomplete="off">
+        <div class="fields">
+          <div>
+            <label for="ecosystem">Ecosystem</label>
+            <select id="ecosystem" name="ecosystem">
+              <option value="PyPI">PyPI (Python)</option>
+              <option value="npm">npm (JavaScript)</option>
+              <option value="Maven">Maven (Java)</option>
+              <option value="Go">Go</option>
+              <option value="crates.io">Cargo (Rust)</option>
+              <option value="NuGet">NuGet (.NET)</option>
+              <option value="RubyGems">RubyGems (Ruby)</option>
+              <option value="Packagist">Packagist (PHP)</option>
+            </select>
+          </div>
+          <div>
+            <label for="version">Version <span class="optional">(optional)</span></label>
+            <input id="version" name="version" type="text" maxlength="100" placeholder="For example, 2.31.0">
+          </div>
+        </div>
+        <button id="submit" type="submit">Check package</button>
+      </form>
+      <p class="privacy-note">Package names and versions are sent to <a href="https://osv.dev/" target="_blank" rel="noopener noreferrer">OSV.dev</a> to perform the lookup.</p>
+    </section>
+
+    <section id="status" class="status" role="status" aria-live="polite" hidden></section>
+    <section id="results" aria-live="polite" hidden></section>
+
+    <aside class="notice">
+      <strong>Static GitHub Pages edition</strong>
+      <p>This site runs entirely in your browser and checks OSV advisories. The original Flask-only features—dashboard analytics, package history, license and maintenance checks, dependency metrics, and side-by-side comparison—are not available on GitHub Pages.</p>
+    </aside>
+    <footer>Advisory data provided by OSV.dev. Results are not a substitute for reviewing a package and its advisories.</footer>
+  </main>
+</body>
+</html>

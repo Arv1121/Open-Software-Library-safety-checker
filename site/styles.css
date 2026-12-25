@@ -1,0 +1,73 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #e5edf8;
+  background: #101827;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: radial-gradient(ellipse at 50% -20%, #263c61 0, transparent 55%), #101827;
+}
+
+a { color: #91c5ff; }
+
+.shell { width: min(760px, calc(100% - 32px)); margin: 0 auto; padding: 64px 0 32px; }
+.intro { margin-bottom: 32px; text-align: center; }
+.eyebrow { color: #92b8ec; font-size: .75rem; font-weight: 700; letter-spacing: .16em; }
+h1 { margin: 12px 0; font-size: clamp(2.2rem, 7vw, 3.4rem); line-height: 1.08; letter-spacing: -.04em; }
+.lead { margin: 0 auto; max-width: 560px; color: #a9b8cb; font-size: 1.1rem; line-height: 1.6; }
+.panel, .notice, .status, .result-card { border: 1px solid #33445d; border-radius: 16px; background: #182438; }
+.panel { padding: clamp(20px, 5vw, 34px); }
+h2 { margin: 0 0 22px; font-size: 1.35rem; }
+label { display: block; margin: 0 0 8px; font-size: .9rem; font-weight: 650; }
+input, select {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid #40516b;
+  border-radius: 9px;
+  padding: 11px 13px;
+  background: #101827;
+  color: #f0f5fc;
+  font: inherit;
+}
+input:focus, select:focus, button:focus-visible, a:focus-visible { outline: 3px solid #65a9ff; outline-offset: 2px; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+.optional { color: #a9b8cb; font-weight: 400; }
+button {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 22px;
+  border: 0;
+  border-radius: 9px;
+  background: #3478e5;
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+button:hover { background: #4388f2; }
+button:disabled { cursor: wait; opacity: .65; }
+.privacy-note { margin: 16px 0 0; color: #a9b8cb; font-size: .85rem; line-height: 1.5; }
+.status { margin-top: 20px; padding: 16px 18px; color: #d3deec; }
+.status.error { border-color: #9c4852; color: #ffc2c6; }
+.summary { margin: 28px 0 14px; color: #a9b8cb; }
+.result-card { margin: 12px 0; padding: 18px; }
+.result-card h3 { margin: 0 0 8px; font-size: 1rem; }
+.result-card p { margin: 8px 0; color: #c1ccda; line-height: 1.55; }
+.result-card ul { margin-bottom: 0; padding-left: 20px; }
+.result-card li { margin: 6px 0; }
+.notice { margin-top: 28px; padding: 18px 20px; color: #d9e3f0; line-height: 1.55; }
+.notice p { margin: 8px 0 0; color: #a9b8cb; }
+footer { margin-top: 26px; color: #8292a8; font-size: .82rem; line-height: 1.5; text-align: center; }
+
+@media (max-width: 540px) {
+  .shell { padding-top: 42px; }
+  .fields { grid-template-columns: 1fr; gap: 14px; }
+}
