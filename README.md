@@ -10,7 +10,14 @@ when changes are pushed to `main`. It queries the public OSV API directly from
 the browser and supports PyPI, npm, Maven, Go, crates.io, NuGet, RubyGems, and
 Packagist. Package names and optional versions are sent to OSV.dev. The site
 also keeps the five most recent checks in browser-local storage and can copy a
-plain-text report of the latest lookup.
+plain-text report of the latest lookup. Its refreshed dark-green security
+console design is responsive and includes a live-data visual, accessible scan
+states, and advisory severity styling.
+
+To preview the Pages site locally, serve the `site/` directory with any static
+file server, then open its root page. Pushes to `main` automatically publish
+that directory through the GitHub Pages workflow; allow the deployment to
+finish before checking the public URL.
 
 GitHub Pages is static hosting and cannot run the Flask application. The Pages
 edition therefore does not include server-backed dashboards or history, license
