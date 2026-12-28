@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Check open-source packages for published security advisories using the OSV database.">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Open Software Library Safety Checker</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Open Software Library Safety Checker home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.8 20 6v5.1c0 5.2-3.4 8.6-8 10.1-4.6-1.5-8-4.9-8-10.1V6l8-3.2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="m8.6 12.1 2.2 2.2 4.7-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>Library<span class="brand-light">Safety</span></span>
+      </a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a class="top-link" href="#sbom-dashboard">SBOM dashboard <span aria-hidden="true">↓</span></a>
+        <a class="top-link" href="https://github.com/Arv1121/Open-Software-Library-safety-checker" target="_blank" rel="noopener noreferrer">
+          View on GitHub <span aria-hidden="true">↗</span>
+        </a>
+      </nav>
+    </header>
+
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="live-dot"></span> OPEN-SOURCE SECURITY LOOKUP</div>
+        <h1 id="page-title">Know what’s inside<br><span>your dependencies.</span></h1>
+        <p class="lead">Check a package against published security advisories from the OSV database.</p>
+      </div>
+      <aside class="hero-aside" aria-label="About this security lookup">
+        <div class="signal-line"><span class="signal-icon" aria-hidden="true">⌁</span> LIVE ADVISORY DATA</div>
+        <div class="orbit-art" aria-hidden="true">
+          <div class="orbit orbit-outer"></div>
+          <div class="orbit orbit-inner"></div>
+          <div class="orbit-core">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 2.8 20 6v5.1c0 5.2-3.4 8.6-8 10.1-4.6-1.5-8-4.9-8-10.1V6l8-3.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="m8.6 12.1 2.2 2.2 4.7-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="orbit-node node-one"></span>
+          <span class="orbit-node node-two"></span>
+          <span class="orbit-node node-three"></span>
+        </div>
+        <div class="hero-aside-footer">
+          <div><strong>8</strong><span>ecosystems</span></div>
+          <div class="aside-divider" aria-hidden="true"></div>
+          <div><strong>OSV</strong><span>advisory database</span></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="workspace" aria-label="Package security lookup">
+      <div class="panel scan-panel">
+        <div class="panel-heading">
+          <div class="heading-icon" aria-hidden="true">⌕</div>
+          <div>
+            <h2>Check a package</h2>
+            <p>Search across supported ecosystems</p>
+          </div>
+        </div>
+        <form id="scan-form">
+          <label for="package">Package name</label>
+          <input id="package" name="package" type="text" required maxlength="200"
+                 placeholder="e.g. requests, express, or lodash" autocomplete="off">
+          <div class="fields">
+            <div>
+              <label for="ecosystem">Ecosystem</label>
+              <select id="ecosystem" name="ecosystem">
+                <option value="PyPI">PyPI · Python</option>
+                <option value="npm">npm · JavaScript</option>
+                <option value="Maven">Maven · Java</option>
+                <option value="Go">Go</option>
+                <option value="crates.io">Cargo · Rust</option>
+                <option value="NuGet">NuGet · .NET</option>
+                <option value="RubyGems">RubyGems · Ruby</option>
+                <option value="Packagist">Packagist · PHP</option>
+              </select>
+            </div>
+            <div>
+              <label for="version">Version <span class="optional">Optional</span></label>
+              <input id="version" name="version" type="text" maxlength="100" placeholder="e.g. 2.31.0">
+            </div>
+          </div>
+          <button id="submit" class="primary-button" type="submit">
+            <span>Check package</span><span class="button-arrow" aria-hidden="true">→</span>
+          </button>
+        </form>
+        <p class="privacy-note"><span aria-hidden="true">↗</span> Package name and version are sent to <a href="https://osv.dev/" target="_blank" rel="noopener noreferrer">OSV.dev</a> for lookup.</p>
+      </div>
+
+      <aside class="panel history-panel" aria-labelledby="history-title">
+        <div class="history-heading">
+          <div>
+            <h2 id="history-title">Recent checks</h2>
+            <p>Saved on this device only</p>
+          </div>
+          <button id="clear-history" class="text-button" type="button" hidden>Clear</button>
+        </div>
+        <div id="history-list" class="history-list">
+          <p class="empty-history">Your recent package checks will show up here.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section id="status" class="status" role="status" aria-live="polite" hidden></section>
+    <section id="results" class="results" aria-live="polite" hidden></section>
+
+    <section id="sbom-dashboard" class="sbom-section" aria-labelledby="sbom-title">
+      <div class="sbom-intro">
+        <div class="eyebrow"><span class="live-dot"></span> GITHUB DEPENDENCY GRAPH</div>
+        <h2 id="sbom-title">Repository SBOM dashboard</h2>
+        <p>Explore every component GitHub includes in a repository’s SPDX software bill of materials.</p>
+      </div>
+      <form id="sbom-form" class="sbom-form">
+        <label for="sbom-repo">Public GitHub repository</label>
+        <div class="sbom-search-row">
+          <input id="sbom-repo" name="repository" type="text" required maxlength="300"
+                 placeholder="owner/repository or https://github.com/owner/repository"
+                 autocomplete="url" aria-describedby="sbom-note">
+          <button id="sbom-submit" class="primary-button" type="submit">Fetch SBOM <span aria-hidden="true">→</span></button>
+        </div>
+        <p id="sbom-note" class="sbom-note">Public repositories only. GitHub generates the SPDX report; no access token is stored or sent.</p>
+      </form>
+
+      <div id="sbom-status" class="status sbom-status" role="status" aria-live="polite" hidden></div>
+      <section id="sbom-results" class="sbom-results" aria-label="Software bill of materials" hidden>
+        <div class="sbom-results-heading">
+          <div>
+            <p class="sbom-kicker">SOFTWARE BILL OF MATERIALS</p>
+            <h3 id="sbom-repo-title"></h3>
+            <p id="sbom-meta" class="sbom-meta"></p>
+          </div>
+          <button id="sbom-download" class="copy-button" type="button">Download SPDX JSON</button>
+        </div>
+        <div id="sbom-summary" class="sbom-summary"></div>
+        <div class="sbom-table-heading">
+          <div>
+            <h3>Included components</h3>
+            <p id="sbom-count" class="sbom-meta"></p>
+          </div>
+          <label class="sbom-filter-label" for="sbom-filter">Filter components
+            <input id="sbom-filter" type="search" placeholder="Name, version, ecosystem, license">
+          </label>
+        </div>
+        <div class="sbom-table-wrap">
+          <table class="sbom-table">
+            <thead>
+              <tr><th scope="col">Component</th><th scope="col">Version</th><th scope="col">Ecosystem</th><th scope="col">License</th></tr>
+            </thead>
+            <tbody id="sbom-package-list"></tbody>
+          </table>
+          <p id="sbom-empty" class="sbom-empty" hidden>No components match this filter.</p>
+        </div>
+        <div class="sbom-pagination">
+          <button id="sbom-previous" class="copy-button" type="button">← Previous</button>
+          <span id="sbom-page" class="sbom-meta" aria-live="polite"></span>
+          <button id="sbom-next" class="copy-button" type="button">Next →</button>
+        </div>
+      </section>
+    </section>
+
+    <section class="ecosystems" aria-label="Supported package ecosystems">
+      <span>SUPPORTED ECOSYSTEMS</span>
+      <div class="ecosystem-list">
+        <span>Python</span><span>npm</span><span>Maven</span><span>Go</span>
+        <span>Rust</span><span>.NET</span><span>Ruby</span><span>PHP</span>
+      </div>
+    </section>
+
+    <footer>
+      <p><strong>Powered by OSV.dev</strong> · Advisory results are informational and should be reviewed before taking action.</p>
+      <p class="static-note">A static GitHub Pages app. Recent checks stay in your browser and are never uploaded.</p>
+    </footer>
+  </main>
+</body>
+</html>
