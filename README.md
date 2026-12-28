@@ -8,11 +8,13 @@ The public site is deployed from the `site/` directory to
 [https://arv1121.github.io/Open-Software-Library-safety-checker/](https://arv1121.github.io/Open-Software-Library-safety-checker/)
 when changes are pushed to `main`. It queries the public OSV API directly from
 the browser and supports PyPI, npm, Maven, Go, crates.io, NuGet, RubyGems, and
-Packagist. Package names and optional versions are sent to OSV.dev.
+Packagist. Package names and optional versions are sent to OSV.dev. The site
+also keeps the five most recent checks in browser-local storage and can copy a
+plain-text report of the latest lookup.
 
 GitHub Pages is static hosting and cannot run the Flask application. The Pages
-edition therefore does not include server-backed dashboards, search history,
-license or maintenance checks, dependency metrics, or package comparisons.
+edition therefore does not include server-backed dashboards or history, license
+or maintenance checks, dependency metrics, or package comparisons.
 
 ## Run the full Flask app locally
 
