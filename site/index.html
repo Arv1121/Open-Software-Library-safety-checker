@@ -22,9 +22,12 @@
         </span>
         <span>Library<span class="brand-light">Safety</span></span>
       </a>
-      <a class="top-link" href="https://github.com/Arv1121/Open-Software-Library-safety-checker" target="_blank" rel="noopener noreferrer">
-        View on GitHub <span aria-hidden="true">↗</span>
-      </a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a class="top-link" href="#sbom-dashboard">SBOM dashboard <span aria-hidden="true">↓</span></a>
+        <a class="top-link" href="https://github.com/Arv1121/Open-Software-Library-safety-checker" target="_blank" rel="noopener noreferrer">
+          View on GitHub <span aria-hidden="true">↗</span>
+        </a>
+      </nav>
     </header>
 
     <section class="hero" aria-labelledby="page-title">
@@ -111,6 +114,60 @@
 
     <section id="status" class="status" role="status" aria-live="polite" hidden></section>
     <section id="results" class="results" aria-live="polite" hidden></section>
+
+    <section id="sbom-dashboard" class="sbom-section" aria-labelledby="sbom-title">
+      <div class="sbom-intro">
+        <div class="eyebrow"><span class="live-dot"></span> GITHUB DEPENDENCY GRAPH</div>
+        <h2 id="sbom-title">Repository SBOM dashboard</h2>
+        <p>Explore every component GitHub includes in a repository’s SPDX software bill of materials.</p>
+      </div>
+      <form id="sbom-form" class="sbom-form">
+        <label for="sbom-repo">Public GitHub repository</label>
+        <div class="sbom-search-row">
+          <input id="sbom-repo" name="repository" type="text" required maxlength="300"
+                 placeholder="owner/repository or https://github.com/owner/repository"
+                 autocomplete="url" aria-describedby="sbom-note">
+          <button id="sbom-submit" class="primary-button" type="submit">Fetch SBOM <span aria-hidden="true">→</span></button>
+        </div>
+        <p id="sbom-note" class="sbom-note">Public repositories only. GitHub generates the SPDX report; no access token is stored or sent.</p>
+      </form>
+
+      <div id="sbom-status" class="status sbom-status" role="status" aria-live="polite" hidden></div>
+      <section id="sbom-results" class="sbom-results" aria-label="Software bill of materials" hidden>
+        <div class="sbom-results-heading">
+          <div>
+            <p class="sbom-kicker">SOFTWARE BILL OF MATERIALS</p>
+            <h3 id="sbom-repo-title"></h3>
+            <p id="sbom-meta" class="sbom-meta"></p>
+          </div>
+          <button id="sbom-download" class="copy-button" type="button">Download SPDX JSON</button>
+        </div>
+        <div id="sbom-summary" class="sbom-summary"></div>
+        <div class="sbom-table-heading">
+          <div>
+            <h3>Included components</h3>
+            <p id="sbom-count" class="sbom-meta"></p>
+          </div>
+          <label class="sbom-filter-label" for="sbom-filter">Filter components
+            <input id="sbom-filter" type="search" placeholder="Name, version, ecosystem, license">
+          </label>
+        </div>
+        <div class="sbom-table-wrap">
+          <table class="sbom-table">
+            <thead>
+              <tr><th scope="col">Component</th><th scope="col">Version</th><th scope="col">Ecosystem</th><th scope="col">License</th></tr>
+            </thead>
+            <tbody id="sbom-package-list"></tbody>
+          </table>
+          <p id="sbom-empty" class="sbom-empty" hidden>No components match this filter.</p>
+        </div>
+        <div class="sbom-pagination">
+          <button id="sbom-previous" class="copy-button" type="button">← Previous</button>
+          <span id="sbom-page" class="sbom-meta" aria-live="polite"></span>
+          <button id="sbom-next" class="copy-button" type="button">Next →</button>
+        </div>
+      </section>
+    </section>
 
     <section class="ecosystems" aria-label="Supported package ecosystems">
       <span>SUPPORTED ECOSYSTEMS</span>

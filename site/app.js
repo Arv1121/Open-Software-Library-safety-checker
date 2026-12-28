@@ -9,10 +9,31 @@ const statusMessage = document.getElementById('status');
 const results = document.getElementById('results');
 const historyList = document.getElementById('history-list');
 const clearHistoryButton = document.getElementById('clear-history');
+const sbomForm = document.getElementById('sbom-form');
+const sbomRepositoryInput = document.getElementById('sbom-repo');
+const sbomSubmitButton = document.getElementById('sbom-submit');
+const sbomStatus = document.getElementById('sbom-status');
+const sbomResults = document.getElementById('sbom-results');
+const sbomRepositoryTitle = document.getElementById('sbom-repo-title');
+const sbomMeta = document.getElementById('sbom-meta');
+const sbomSummary = document.getElementById('sbom-summary');
+const sbomFilter = document.getElementById('sbom-filter');
+const sbomPackageList = document.getElementById('sbom-package-list');
+const sbomCount = document.getElementById('sbom-count');
+const sbomEmpty = document.getElementById('sbom-empty');
+const sbomPageLabel = document.getElementById('sbom-page');
+const sbomPreviousButton = document.getElementById('sbom-previous');
+const sbomNextButton = document.getElementById('sbom-next');
+const sbomDownloadButton = document.getElementById('sbom-download');
 const historyKey = 'oslc-recent-checks';
 const historyLimit = 5;
+const sbomPageSize = 50;
+const sbomPollLimit = 20;
 
 let lastReport = '';
+let currentSbom = null;
+let currentSbomRepository = '';
+let sbomPage = 0;
 
 function showStatus(message, isError = false, isLoading = false) {
   statusMessage.hidden = false;
@@ -34,6 +55,225 @@ function addTextElement(parent, tag, text, className) {
   element.textContent = text;
   parent.append(element);
   return element;
+}
+
+function showSbomStatus(message, isError = false, isLoading = false) {
+  sbomStatus.hidden = false;
+  sbomStatus.classList.toggle('error', isError);
+  sbomStatus.classList.toggle('loading', isLoading);
+  sbomStatus.replaceChildren();
+  if (isLoading) {
+    const spinner = document.createElement('span');
+    spinner.className = 'spinner';
+    spinner.setAttribute('aria-hidden', 'true');
+    sbomStatus.append(spinner);
+  }
+  sbomStatus.append(document.createTextNode(message));
+}
+
+function parseGitHubRepository(value) {
+  const input = value.trim();
+  let owner;
+  let repository;
+
+  if (input.includes('://')) {
+    let url;
+    try {
+      url = new URL(input);
+    } catch {
+      throw new Error('Enter a valid GitHub repository URL or owner/repository.');
+    }
+    if (url.protocol !== 'https:' || url.hostname.toLowerCase() !== 'github.com'
+      || url.username || url.password || url.search || url.hash) {
+      throw new Error('Use an https://github.com/owner/repository URL.');
+    }
+    const parts = url.pathname.split('/').filter(Boolean);
+    if (parts.length !== 2) throw new Error('Enter only the repository URL, without a subpage.');
+    [owner, repository] = parts;
+  } else {
+    const parts = input.split('/');
+    if (parts.length !== 2) throw new Error('Enter a GitHub repository as owner/repository.');
+    [owner, repository] = parts;
+  }
+
+  repository = repository.replace(/\.git$/i, '');
+  if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(owner)
+    || !/^[A-Za-z0-9_.-]{1,100}$/.test(repository)
+    || repository === '.' || repository === '..') {
+    throw new Error('The owner or repository name is not valid.');
+  }
+
+  return {
+    owner,
+    repository,
+    name: `${owner}/${repository}`,
+    url: `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repository)}`
+  };
+}
+
+function githubApiError(status, action) {
+  if (status === 429) {
+    return `GitHub rate-limited the ${action}. Wait a while before trying again.`;
+  }
+  if (status === 403) {
+    return `GitHub denied the ${action}. Check that the repository is public and that its dependency graph is available.`;
+  }
+  if (status === 404) {
+    return 'Repository not found, or GitHub has no dependency graph available for it.';
+  }
+  return `GitHub returned HTTP ${status} while ${action}.`;
+}
+
+async function requestSbomReport(repository) {
+  const apiPath = `https://api.github.com/repos/${encodeURIComponent(repository.owner)}/${encodeURIComponent(repository.repository)}/dependency-graph/sbom`;
+  const response = await fetch(`${apiPath}/generate-report`, {
+    headers: {
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2026-03-10'
+    }
+  });
+  if (!response.ok) throw new Error(githubApiError(response.status, 'requesting the SBOM'));
+
+  const report = await response.json();
+  if (typeof report.sbom_url !== 'string') {
+    throw new Error('GitHub did not return an SBOM report URL.');
+  }
+
+  const reportUrl = new URL(report.sbom_url);
+  const expectedPath = `${new URL(apiPath).pathname}/fetch-report/`;
+  if (reportUrl.origin !== 'https://api.github.com'
+    || !reportUrl.pathname.startsWith(expectedPath) || reportUrl.search || reportUrl.hash) {
+    throw new Error('GitHub returned an unexpected SBOM report URL.');
+  }
+
+  return reportUrl.href;
+}
+
+function sbomRetryDelay(response) {
+  const value = Number(response.headers.get('x-poll-interval') || response.headers.get('retry-after'));
+  return Number.isFinite(value) && value > 0 ? Math.min(value, 15) * 1000 : 2000;
+}
+
+async function fetchSbomReport(reportUrl) {
+  for (let attempt = 0; attempt < sbomPollLimit; attempt += 1) {
+    const response = await fetch(reportUrl, {
+      headers: {
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2026-03-10'
+      },
+      redirect: 'follow'
+    });
+    if (response.status === 202) {
+      if (attempt === sbomPollLimit - 1) break;
+      showSbomStatus('GitHub is preparing the SBOM. Checking again shortly…', false, true);
+      await new Promise(resolve => window.setTimeout(resolve, sbomRetryDelay(response)));
+      continue;
+    }
+    if (!response.ok) throw new Error(githubApiError(response.status, 'fetching the SBOM'));
+
+    const data = await response.json();
+    if (!data || typeof data.spdxVersion !== 'string' || !Array.isArray(data.packages)
+      || data.packages.some(packageInfo => !packageInfo || typeof packageInfo !== 'object')) {
+      throw new Error('GitHub returned an invalid SPDX SBOM document.');
+    }
+    return data;
+  }
+
+  throw new Error('GitHub is still preparing this SBOM. Try fetching it again in a little while.');
+}
+
+function sbomComponent(packageInfo) {
+  const purl = (packageInfo.externalRefs || []).find(reference =>
+    reference.referenceType === 'purl' && typeof reference.referenceLocator === 'string'
+  )?.referenceLocator || '';
+  const type = purl.match(/^pkg:([^/]+)\//i)?.[1] || '';
+  const ecosystemNames = {
+    cargo: 'Cargo',
+    composer: 'Composer',
+    golang: 'Go',
+    maven: 'Maven',
+    npm: 'npm',
+    nuget: 'NuGet',
+    pypi: 'PyPI',
+    rubygems: 'RubyGems'
+  };
+  const license = [packageInfo.licenseConcluded, packageInfo.licenseDeclared]
+    .find(value => typeof value === 'string' && value && value !== 'NOASSERTION');
+
+  return {
+    name: typeof packageInfo.name === 'string' && packageInfo.name ? packageInfo.name : 'Unnamed component',
+    version: typeof packageInfo.versionInfo === 'string' && packageInfo.versionInfo
+      ? packageInfo.versionInfo : '—',
+    ecosystem: ecosystemNames[type.toLowerCase()] || (type ? type : '—'),
+    license: license || 'Not specified'
+  };
+}
+
+function renderSbomSummary(components) {
+  const ecosystems = new Set(components.map(component => component.ecosystem).filter(value => value !== '—'));
+  const identifiedLicenses = components.filter(component => component.license !== 'Not specified').length;
+  const stats = [
+    [components.length.toLocaleString(), 'Components'],
+    [ecosystems.size.toLocaleString(), 'Ecosystems'],
+    [identifiedLicenses.toLocaleString(), 'With license data']
+  ];
+  sbomSummary.replaceChildren();
+  for (const [value, label] of stats) {
+    const card = document.createElement('div');
+    card.className = 'sbom-stat';
+    addTextElement(card, 'strong', value);
+    addTextElement(card, 'span', label);
+    sbomSummary.append(card);
+  }
+}
+
+function renderSbomPackages() {
+  if (!currentSbom) return;
+  const query = sbomFilter.value.trim().toLowerCase();
+  const filtered = currentSbom.components.filter(component =>
+    `${component.name} ${component.version} ${component.ecosystem} ${component.license}`.toLowerCase().includes(query)
+  );
+  const pageCount = Math.max(1, Math.ceil(filtered.length / sbomPageSize));
+  sbomPage = Math.min(sbomPage, pageCount - 1);
+  const pageComponents = filtered.slice(sbomPage * sbomPageSize, (sbomPage + 1) * sbomPageSize);
+
+  sbomPackageList.replaceChildren();
+  for (const component of pageComponents) {
+    const row = document.createElement('tr');
+    addTextElement(row, 'td', component.name);
+    addTextElement(row, 'td', component.version);
+    addTextElement(row, 'td', component.ecosystem);
+    addTextElement(row, 'td', component.license);
+    sbomPackageList.append(row);
+  }
+
+  sbomCount.textContent = `${filtered.length.toLocaleString()} of ${currentSbom.components.length.toLocaleString()} components`;
+  sbomPageLabel.textContent = `Page ${sbomPage + 1} of ${pageCount}`;
+  sbomPreviousButton.disabled = sbomPage === 0;
+  sbomNextButton.disabled = sbomPage >= pageCount - 1;
+  sbomEmpty.hidden = filtered.length !== 0;
+}
+
+function renderSbom(data, repository) {
+  const components = data.packages.map(sbomComponent)
+    .sort((left, right) => left.name.localeCompare(right.name, undefined, { numeric: true, sensitivity: 'base' }));
+  currentSbom = { data, components };
+  currentSbomRepository = repository.name;
+  sbomPage = 0;
+
+  const repositoryLink = document.createElement('a');
+  repositoryLink.href = repository.url;
+  repositoryLink.target = '_blank';
+  repositoryLink.rel = 'noopener noreferrer';
+  repositoryLink.textContent = repository.name;
+  sbomRepositoryTitle.replaceChildren(repositoryLink);
+  const created = data.creationInfo?.created ? new Date(data.creationInfo.created) : null;
+  const createdLabel = created && !Number.isNaN(created.getTime()) ? ` · Generated ${created.toLocaleString()}` : '';
+  sbomMeta.textContent = `${data.spdxVersion}${createdLabel}`;
+  renderSbomSummary(components);
+  renderSbomPackages();
+  sbomResults.hidden = false;
+  sbomStatus.hidden = true;
 }
 
 function readHistory() {
@@ -265,6 +505,64 @@ form.addEventListener('submit', async event => {
     submitButton.disabled = false;
     submitButton.querySelector('span').textContent = 'Check package';
   }
+});
+
+sbomForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  let repository;
+  try {
+    repository = parseGitHubRepository(sbomRepositoryInput.value);
+  } catch (error) {
+    showSbomStatus(error.message, true);
+    sbomRepositoryInput.focus();
+    return;
+  }
+
+  sbomResults.hidden = true;
+  sbomSubmitButton.disabled = true;
+  sbomSubmitButton.textContent = 'Fetching…';
+  showSbomStatus('Requesting an SPDX SBOM from GitHub…', false, true);
+  try {
+    const reportUrl = await requestSbomReport(repository);
+    const data = await fetchSbomReport(reportUrl);
+    renderSbom(data, repository);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'An unexpected error occurred while fetching the SBOM.';
+    showSbomStatus(`${message} Check the repository URL and your connection, then try again.`, true);
+  } finally {
+    sbomSubmitButton.disabled = false;
+    sbomSubmitButton.textContent = 'Fetch SBOM →';
+  }
+});
+
+sbomFilter.addEventListener('input', () => {
+  sbomPage = 0;
+  renderSbomPackages();
+});
+
+sbomPreviousButton.addEventListener('click', () => {
+  if (sbomPage > 0) {
+    sbomPage -= 1;
+    renderSbomPackages();
+  }
+});
+
+sbomNextButton.addEventListener('click', () => {
+  if (currentSbom && (sbomPage + 1) * sbomPageSize < currentSbom.components.length) {
+    sbomPage += 1;
+    renderSbomPackages();
+  }
+});
+
+sbomDownloadButton.addEventListener('click', () => {
+  if (!currentSbom) return;
+  const file = new Blob([JSON.stringify(currentSbom.data, null, 2)], { type: 'application/json' });
+  const fileUrl = URL.createObjectURL(file);
+  const download = document.createElement('a');
+  download.href = fileUrl;
+  download.download = `${currentSbomRepository.replace(/[^A-Za-z0-9_.-]+/g, '-')}.spdx.json`;
+  download.click();
+  window.setTimeout(() => URL.revokeObjectURL(fileUrl), 0);
 });
 
 renderHistory();
