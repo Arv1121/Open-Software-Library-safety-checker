@@ -320,6 +320,7 @@ footer strong { color: #b9cbbf; }
 .sbom-pagination .copy-button:disabled { cursor: not-allowed; opacity: .42; }
 
 @media (max-width: 600px) {
+  .topbar { flex-wrap: wrap; row-gap: 12px; }
   .top-nav { gap: 12px; }
   .top-link { font-size: .73rem; }
   .sbom-search-row { flex-direction: column; }
