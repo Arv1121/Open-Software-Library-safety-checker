@@ -34,8 +34,13 @@ Open <http://127.0.0.1:5000>.
 
 ## Check your changes
 
-There is not yet an automated test suite. At minimum, run the checks relevant
-to your change:
+Run the dependency-free browser package lookup tests:
+
+```bash
+npm test
+```
+
+At minimum, run the checks relevant to your change:
 
 ```bash
 node --check site/app.js

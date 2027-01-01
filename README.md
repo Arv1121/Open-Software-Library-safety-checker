@@ -23,6 +23,12 @@ file server, then open its root page. Pushes to `main` automatically publish
 that directory through the GitHub Pages workflow; allow the deployment to
 finish before checking the public URL.
 
+Run the dependency-free automated tests with:
+
+```bash
+npm test
+```
+
 GitHub Pages is static hosting and cannot run the Flask application. The SBOM
 dashboard uses GitHub's public REST API and covers only the repository entered
 by the visitor; it does not crawl or index all GitHub repositories. The Pages

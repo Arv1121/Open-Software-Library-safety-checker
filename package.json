@@ -1,0 +1,7 @@
+{
+  "name": "open-software-library-safety-checker",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}
