@@ -42,4 +42,5 @@ Then open `http://127.0.0.1:5000`.
 
 ## Contributing
 
-Pull requests are welcome. Please open an issue first to discuss major changes.
+Contributions are welcome. See the [contribution guide](CONTRIBUTING.md) for
+local setup, checks, privacy notes, and how to get started with an issue.
