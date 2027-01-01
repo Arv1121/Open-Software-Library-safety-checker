@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Check open-source packages for published security advisories using the OSV database.">
-  <meta name="theme-color" content="#f5f7fb">
+  <meta name="theme-color" content="#07110e">
   <title>Open Software Library Safety Checker</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
@@ -72,6 +72,17 @@
           <label for="package">Package name</label>
           <input id="package" name="package" type="text" required maxlength="200"
                  placeholder="e.g. requests, express, or lodash" autocomplete="off">
+          <div class="quick-examples" aria-label="Example packages">
+            <span class="quick-examples-label">Try an example</span>
+            <div class="example-list">
+              <button class="example-chip" type="button" data-package="requests" data-ecosystem="PyPI"
+                      aria-label="Use requests from PyPI as the package example">requests <span>Python</span></button>
+              <button class="example-chip" type="button" data-package="lodash" data-ecosystem="npm"
+                      aria-label="Use lodash from npm as the package example">lodash <span>npm</span></button>
+              <button class="example-chip" type="button" data-package="serde" data-ecosystem="crates.io"
+                      aria-label="Use serde from crates.io as the package example">serde <span>Rust</span></button>
+            </div>
+          </div>
           <div class="fields">
             <div>
               <label for="ecosystem">Ecosystem</label>

@@ -60,6 +60,12 @@ input, select { width: 100%; min-height: 48px; border: 1px solid #dfe5ef; border
 input::placeholder { color: #a4aec0; }
 input:focus, select:focus { border-color: #9da8ff; box-shadow: 0 0 0 4px rgba(69, 89, 232, .09); outline: none; }
 .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 17px; }
+.quick-examples { margin-top: 15px; }
+.quick-examples-label { display: block; margin-bottom: 8px; color: #748099; font-size: .73rem; font-weight: 700; }
+.example-list { display: flex; flex-wrap: wrap; gap: 7px; }
+.example-chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid #dfe5ef; border-radius: 8px; background: #fff; color: #35425c; font-size: .79rem; font-weight: 700; cursor: pointer; transition: border-color .16s ease, background .16s ease; }
+.example-chip:hover { border-color: #bcc4f7; background: #fafaff; }
+.example-chip span { color: #8994a7; font-size: .69rem; font-weight: 600; }
 .optional { margin-left: 3px; color: #929db0; font-size: .75rem; font-weight: 500; }
 .primary-button { display: flex; width: 100%; min-height: 50px; align-items: center; justify-content: center; gap: 9px; margin-top: 21px; border: 0; border-radius: 11px; background: var(--blue); color: #fff; font-weight: 700; cursor: pointer; box-shadow: 0 7px 14px rgba(69, 89, 232, .2); transition: transform .16s ease, background .16s ease, box-shadow .16s ease; }
 .primary-button:hover { transform: translateY(-1px); background: #374bdd; box-shadow: 0 10px 20px rgba(69, 89, 232, .25); }
@@ -218,6 +224,10 @@ h1 span { color: #b9f773; }
 .heading-icon { border: 1px solid rgba(185, 247, 115, .18); background: rgba(185, 247, 115, .08); color: #b9f773; }
 h2 { color: #edf5ed; }
 .panel-heading p, .history-heading p { color: #8da296; }
+.quick-examples-label { color: #92a69a; }
+.example-chip { border-color: #294137; background: #0a1611; color: #edf5ed; }
+.example-chip:hover { border-color: #6b994e; background: #102119; }
+.example-chip span { color: #83988c; }
 label { color: #c9d8ce; }
 input, select { border-color: #2b443a; border-radius: 9px; background: #09140f; color: #edf5ed; }
 input::placeholder { color: #708579; }

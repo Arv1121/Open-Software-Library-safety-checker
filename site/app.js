@@ -5,6 +5,7 @@ const packageInput = document.getElementById('package');
 const ecosystemInput = document.getElementById('ecosystem');
 const versionInput = document.getElementById('version');
 const submitButton = document.getElementById('submit');
+const exampleButtons = document.querySelectorAll('.example-chip');
 const statusMessage = document.getElementById('status');
 const results = document.getElementById('results');
 const historyList = document.getElementById('history-list');
@@ -34,6 +35,17 @@ let lastReport = '';
 let currentSbom = null;
 let currentSbomRepository = '';
 let sbomPage = 0;
+
+exampleButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    packageInput.value = button.dataset.package;
+    ecosystemInput.value = button.dataset.ecosystem;
+    versionInput.value = '';
+    statusMessage.hidden = true;
+    results.hidden = true;
+    packageInput.focus();
+  });
+});
 
 function showStatus(message, isError = false, isLoading = false) {
   statusMessage.hidden = false;
