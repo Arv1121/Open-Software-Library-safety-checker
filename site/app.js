@@ -470,13 +470,7 @@ form.addEventListener('submit', async event => {
   showStatus('Looking up published advisories…', false, true);
 
   try {
-    const response = await fetch('https://api.osv.dev/v1/query', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(query)
-    });
-    if (!response.ok) throw new Error(`OSV.dev returned HTTP ${response.status}.`);
-    const data = await response.json();
+    const data = await window.PackageLookup.query(query);
     const vulnerabilities = Array.isArray(data.vulns) ? data.vulns : [];
 
     statusMessage.hidden = true;

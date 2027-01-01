@@ -8,6 +8,7 @@
   <title>Open Software Library Safety Checker</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
+  <script src="./packageLookup.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -84,6 +85,16 @@
                       aria-label="Use lodash from npm as the package example">lodash <span>npm</span></button>
               <button class="example-chip" type="button" data-package="serde" data-ecosystem="crates.io"
                       aria-label="Use serde from crates.io as the package example">serde <span>Rust</span></button>
+              <button class="example-chip" type="button" data-package="org.apache.logging.log4j:log4j-core" data-ecosystem="Maven"
+                      aria-label="Use org.apache.logging.log4j:log4j-core from Maven as the package example">log4j-core <span>Maven</span></button>
+              <button class="example-chip" type="button" data-package="github.com/gin-gonic/gin" data-ecosystem="Go"
+                      aria-label="Use github.com/gin-gonic/gin from Go as the package example">gin <span>Go</span></button>
+              <button class="example-chip" type="button" data-package="Newtonsoft.Json" data-ecosystem="NuGet"
+                      aria-label="Use Newtonsoft.Json from NuGet as the package example">Newtonsoft.Json <span>NuGet</span></button>
+              <button class="example-chip" type="button" data-package="rails" data-ecosystem="RubyGems"
+                      aria-label="Use rails from RubyGems as the package example">rails <span>RubyGems</span></button>
+              <button class="example-chip" type="button" data-package="symfony/symfony" data-ecosystem="Packagist"
+                      aria-label="Use symfony/symfony from Packagist as the package example">symfony <span>Packagist</span></button>
             </div>
           </div>
           <div class="fields">
@@ -110,6 +121,11 @@
           </button>
         </form>
         <p class="privacy-note"><span aria-hidden="true">↗</span> Package name and version are sent to <a href="https://osv.dev/" target="_blank" rel="noopener noreferrer">OSV.dev</a> for lookup.</p>
+        <aside class="lookup-guide" aria-label="How to interpret package scan results">
+          <h3>How to interpret a scan</h3>
+          <p>OSV searches a package name, optional version, and ecosystem for advisories published in the <a href="https://osv.dev/" target="_blank" rel="noopener noreferrer">OSV database</a>. Severity is the advisory’s reported impact level, when supplied; <strong>fixed in</strong> lists versions OSV says contain a fix.</p>
+          <p>This lookup does not audit source code or all package behavior. It may miss undisclosed, unpublished, or misidentified vulnerabilities. <strong>No advisories found is not a guarantee that a package is safe.</strong></p>
+        </aside>
       </div>
 
       <aside class="panel history-panel" aria-labelledby="history-title">

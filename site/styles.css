@@ -67,6 +67,10 @@ input:focus, select:focus { border-color: #9da8ff; box-shadow: 0 0 0 4px rgba(69
 .example-chip:hover { border-color: #bcc4f7; background: #fafaff; }
 .example-chip span { color: #8994a7; font-size: .69rem; font-weight: 600; }
 .optional { margin-left: 3px; color: #929db0; font-size: .75rem; font-weight: 500; }
+.lookup-guide { margin-top: 15px; padding: 13px 14px; border: 1px solid #e5e9f1; border-radius: 10px; background: #f8fafb; }
+.lookup-guide h3 { margin: 0 0 6px; color: #35425c; font-size: .82rem; }
+.lookup-guide p { margin: 5px 0 0; color: #748099; font-size: .76rem; line-height: 1.55; }
+.lookup-guide a { color: inherit; }
 .primary-button { display: flex; width: 100%; min-height: 50px; align-items: center; justify-content: center; gap: 9px; margin-top: 21px; border: 0; border-radius: 11px; background: var(--blue); color: #fff; font-weight: 700; cursor: pointer; box-shadow: 0 7px 14px rgba(69, 89, 232, .2); transition: transform .16s ease, background .16s ease, box-shadow .16s ease; }
 .primary-button:hover { transform: translateY(-1px); background: #374bdd; box-shadow: 0 10px 20px rgba(69, 89, 232, .25); }
 .primary-button:disabled { cursor: wait; opacity: .72; transform: none; }
@@ -233,6 +237,10 @@ input, select { border-color: #2b443a; border-radius: 9px; background: #09140f; 
 input::placeholder { color: #708579; }
 input:focus, select:focus { border-color: #b9f773; box-shadow: 0 0 0 3px rgba(185, 247, 115, .1); }
 .optional { color: #81958a; }
+.lookup-guide { border-color: #294137; background: #0a1611; }
+.lookup-guide h3 { color: #dce9df; }
+.lookup-guide p { color: #96a99d; }
+.lookup-guide a { color: #b9f773; }
 .primary-button { border-radius: 9px; background: #b9f773; color: #14210d; box-shadow: 0 7px 20px rgba(115, 177, 63, .16); }
 .primary-button:hover { background: #c9ff8c; box-shadow: 0 9px 24px rgba(115, 177, 63, .22); }
 .privacy-note { color: #809489; }
