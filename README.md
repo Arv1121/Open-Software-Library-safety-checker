@@ -10,9 +10,9 @@ when changes are pushed to `main`. It queries the public OSV API directly from
 the browser and supports PyPI, npm, Maven, Go, crates.io, NuGet, RubyGems, and
 Packagist. Package names and optional versions are sent to OSV.dev. The site
 also keeps the five most recent checks in browser-local storage and can copy a
-plain-text report of the latest lookup. Its refreshed dark-green security
-console design is responsive and includes a live-data visual, accessible scan
-states, and advisory severity styling. The SBOM dashboard accepts one public
+plain-text report of the latest lookup. Its responsive interface is designed
+as a clear package-checking workspace, with accessible scan states and
+advisory severity styling. The SBOM dashboard accepts one public
 GitHub repository at a time, requests GitHub's asynchronous SPDX export, and
 displays searchable, paginated component, ecosystem, and license details. The
 original SPDX JSON can be downloaded from the browser; no GitHub token is
